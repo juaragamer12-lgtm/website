@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar Termux - by Abdillah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #9B30FF;
+      --purple-dark: #5B0EAE;
+      --purple-glow: #C87CFF;
+      --black: #050508;
+      --dark: #0D0D1A;
+      --card: #110D1F;
+      --border: #3A1A6E;
+      --text: #E8D5FF;
+      --muted: #8B6BAE;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--black);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--purple);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s;
+      box-shadow: 0 0 15px var(--purple), 0 0 30px var(--purple-dark);
+    }
+    .cursor-ring {
+      width: 35px; height: 35px;
+      border: 1px solid var(--purple-glow);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.15s ease;
+      opacity: 0.6;
+    }
+
+    /* STARS BACKGROUND */
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d) infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.5); }
+    }
+
+    /* GRID LINES */
+    .grid-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image:
+        linear-gradient(rgba(155,48,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155,48,255,0.04) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5,5,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--purple-glow);
+      text-shadow: 0 0 20px var(--purple);
+      letter-spacing: 3px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .nav-links a:hover { color: var(--purple-glow); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 100px 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--purple);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      animation: fadeDown 1s ease forwards;
+      opacity: 0;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(36px, 7vw, 90px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      animation: fadeDown 1s 0.2s ease forwards;
+      opacity: 0;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--purple-glow), #FF6FFF, var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px var(--purple));
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+      animation: fadeDown 1s 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .by-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: var(--purple);
+      letter-spacing: 3px;
+      margin-bottom: 50px;
+      animation: fadeDown 1s 0.6s ease forwards;
+      opacity: 0;
+    }
+    .by-text span {
+      color: var(--purple-glow);
+      font-size: 16px;
+    }
+
+    /* BULAN ANIMATION */
+    .bulan-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 60px;
+      animation: fadeDown 1s 0.8s ease forwards;
+      opacity: 0;
+    }
+    .bulan {
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle at 35% 35%, #C87CFF, #5B0EAE, #1A0033);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow:
+        0 0 40px var(--purple),
+        0 0 80px rgba(155,48,255,0.4),
+        inset -15px -15px 30px rgba(0,0,0,0.5);
+      animation: bulanFloat 4s ease-in-out infinite;
+    }
+    .bulan::before {
+      content: 'BULAN';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px white;
+    }
+    .orbit {
+      position: absolute;
+      top: 50%; left: 50%;
+      border: 1px solid rgba(155,48,255,0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: orbitSpin linear infinite;
+    }
+    .orbit-1 { width: 160px; height: 160px; animation-duration: 4s; }
+    .orbit-2 { width: 200px; height: 200px; animation-duration: 7s; animation-direction: reverse; border-style: dashed; }
+    .orbit-dot {
+      width: 8px; height: 8px;
+      background: var(--purple-glow);
+      border-radius: 50%;
+      position: absolute;
+      top: -4px; left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 10px var(--purple-glow);
+    }
+    @keyframes bulanFloat {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); box-shadow: 0 0 40px var(--purple), 0 0 80px rgba(155,48,255,0.4); }
+      50% { transform: translate(-50%, -50%) translateY(-15px); box-shadow: 0 0 60px var(--purple), 0 0 120px rgba(155,48,255,0.6); }
+    }
+    @keyframes orbitSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* SCROLL INDICATOR */
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: fadeDown 1s 1.2s ease forwards;
+      opacity: 0;
+    }
+    .scroll-hint span {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 3px;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--purple), transparent);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0% { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+      51% { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* SECTIONS */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--purple);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(24px, 4vw, 42px);
+      font-weight: 700;
+      margin-bottom: 50px;
+      color: white;
+    }
+    .section-title span {
+      color: var(--purple-glow);
+    }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--purple), transparent);
+      animation: scanLine 3s linear infinite;
+    }
+    @keyframes scanLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--purple);
+      box-shadow: 0 10px 40px rgba(155,48,255,0.2);
+    }
+    .card-icon {
+      font-size: 32px;
+      margin-bottom: 15px;
+    }
+    .card h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      color: var(--purple-glow);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+    .card p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* CODE BLOCKS */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cmd {
+      background: #0A0714;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .cmd:hover {
+      border-left-color: var(--purple-glow);
+      background: #0F0A1F;
+    }
+    .cmd-prompt {
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--purple);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .cmd-content { flex: 1; }
+    .cmd-code {
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--purple-glow);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .cmd-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* TIPS */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .tip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .tip::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 60px; height: 60px;
+      background: radial-gradient(circle, rgba(155,48,255,0.15), transparent);
+      border-radius: 50%;
+    }
+    .tip:hover {
+      border-color: var(--purple);
+      transform: translateY(-3px);
+    }
+    .tip-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 28px;
+      font-weight: 900;
+      color: rgba(155,48,255,0.2);
+      margin-bottom: 10px;
+    }
+    .tip h4 {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      color: var(--purple-glow);
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+    .tip p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* DIVIDER */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 20px 0;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 60px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--purple-glow);
+      text-shadow: 0 0 20px var(--purple);
+      margin-bottom: 15px;
+    }
+    .footer-by {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+    .footer-by span {
+      color: var(--purple-glow);
+      font-size: 16px;
+    }
+    .footer-bulan {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: rgba(155,48,255,0.5);
+      letter-spacing: 4px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; color: var(--purple-glow); }
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* GLITCH TEXT */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .glitch::before {
+      color: #FF6FFF;
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    }
+    .glitch::after {
+      color: #00FFFF;
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    }
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(-3px, 1px); }
+      94% { transform: translate(3px, -1px); }
+      96% { transform: translate(-2px, 0); }
+    }
+    @keyframes glitch2 {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(3px, -1px); }
+      94% { transform: translate(-3px, 1px); }
+      96% { transform: translate(2px, 0); }
+    }
+
+    /* INSTALL STEPS */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    .step:hover {
+      border-color: var(--purple);
+      box-shadow: 0 5px 20px rgba(155,48,255,0.15);
+    }
+    .step-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--purple);
+      flex-shrink: 0;
+      width: 40px;
+      text-align: center;
+    }
+    .step-content h4 {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      color: white;
+      margin-bottom: 6px;
+    }
+    .step-content p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .step-content code {
+      font-family: 'Share Tech Mono', monospace;
+      background: rgba(155,48,255,0.15);
+      color: var(--purple-glow);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--purple-dark); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--purple); }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- BACKGROUND -->
+  <div class="stars" id="stars"></div>
+  <div class="grid-bg"></div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">TERMUX.ID</div>
+    <ul class="nav-links">
+      <li><a href="#install">Install</a></li>
+      <li><a href="#perintah">Perintah</a></li>
+      <li><a href="#tips">Tips</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">// PANDUAN LENGKAP UNTUK PEMULA //</div>
+
+    <div class="bulan-container">
+      <div class="orbit orbit-2"><div class="orbit-dot"></div></div>
+      <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+      <div class="bulan"></div>
+    </div>
+
+    <h1 class="glitch" data-text="BELAJAR TERMUX"><span>BELAJAR TERMUX</span></h1>
+    <p class="hero-sub">Linux di genggaman tanganmu — mulai dari nol, jadi pro</p>
+    <div class="by-text">by <span>ABDILLAH</span> &nbsp;•&nbsp; BULAN</div>
+
+    <div class="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <!-- APA ITU TERMUX -->
+  <section id="tentang">
+    <div class="reveal">
+      <div class="section-label">// 01 — PENGENALAN</div>
+      <h2 class="section-title">Apa itu <span>Termux?</span></h2>
+    </div>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="card-icon">📱</div>
+        <h3>Terminal Linux</h3>
+        <p>Termux adalah aplikasi terminal Android yang membawa kekuatan Linux langsung ke HP atau tablet kamu, tanpa perlu root.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">⚡</div>
+        <h3>Package Manager</h3>
+        <p>Dilengkapi package manager <code style="color:var(--purple-glow);font-family:'Share Tech Mono'">pkg</code> yang memudahkan install ribuan tools seperti Python, Node.js, Git, dan banyak lagi.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🌐</div>
+        <h3>Gratis & Open Source</h3>
+        <p>Termux 100% gratis, open source, dan aktif dikembangkan. Tersedia di F-Droid dan GitHub untuk versi terbaru.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="reveal">
+      <div class="section-label">// 02 — INSTALASI</div>
+      <h2 class="section-title">Cara <span>Install</span> Termux</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Download dari GitHub</h4>
+          <p>Buka browser → kunjungi <code>github.com/termux/termux-app/releases</code> → download file <code>arm64-v8a.apk</code></p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Aktifkan Sumber Tidak Dikenal</h4>
+          <p>Buka Settings → Security → Install Unknown Apps → aktifkan untuk browser kamu</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Install APK</h4>
+          <p>Buka file APK yang sudah didownload → tap Install → tunggu selesai</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Setup Awal</h4>
+          <p>Buka Termux → ketik <code>pkg update && pkg upgrade</code> → ketik Y jika diminta → tunggu selesai</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h4>Izinkan Akses Storage</h4>
+          <p>Ketik <code>termux-setup-storage</code> → tap Allow pada popup yang muncul</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PERINTAH DASAR -->
+  <section id="perintah">
+    <div class="reveal">
+      <div class="section-label">// 03 — PERINTAH DASAR</div>
+      <h2 class="section-title">Perintah <span>Wajib</span> Diketahui</h2>
+    </div>
+    <div class="cmd-list">
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">pkg update && pkg upgrade</div>
+          <div class="cmd-desc">Update semua package ke versi terbaru — wajib dilakukan pertama kali</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">pkg install [nama-package]</div>
+          <div class="cmd-desc">Install package/aplikasi baru. Contoh: pkg install python</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">ls</div>
+          <div class="cmd-desc">Lihat semua file dan folder di direktori saat ini</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">cd [nama-folder]</div>
+          <div class="cmd-desc">Masuk ke dalam folder. Contoh: cd Downloads</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">mkdir [nama-folder]</div>
+          <div class="cmd-desc">Buat folder baru. Contoh: mkdir project</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">nano [nama-file]</div>
+          <div class="cmd-desc">Buka atau buat file teks baru menggunakan editor nano</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">python [nama-file.py]</div>
+          <div class="cmd-desc">Jalankan script Python. Pastikan Python sudah terinstall</div>
+        </div>
+      </div>
+      <div class="cmd reveal">
+        <div class="cmd-prompt">$</div>
+        <div class="cmd-content">
+          <div class="cmd-code">clear</div>
+          <div class="cmd-desc">Bersihkan layar terminal dari semua tulisan</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TIPS -->
+  <section id="tips">
+    <div class="reveal">
+      <div class="section-label">// 04 — TIPS & TRIK</div>
+      <h2 class="section-title">Tips untuk <span>Pemula</span></h2>
+    </div>
+    <div class="tips-grid">
+      <div class="tip reveal">
+        <div class="tip-num">01</div>
+        <h4>Gunakan Tab</h4>
+        <p>Tekan tombol Tab untuk auto-complete perintah atau nama file — hemat waktu mengetik!</p>
+      </div>
+      <div class="tip reveal">
+        <div class="tip-num">02</div>
+        <h4>Riwayat Perintah</h4>
+        <p>Tekan tombol panah atas (↑) untuk melihat perintah yang sudah diketik sebelumnya.</p>
+      </div>
+      <div class="tip reveal">
+        <div class="tip-num">03</div>
+        <h4>CTRL + C</h4>
+        <p>Gunakan CTRL + C untuk menghentikan proses yang sedang berjalan kapan saja.</p>
+      </div>
+      <div class="tip reveal">
+        <div class="tip-num">04</div>
+        <h4>pkg search</h4>
+        <p>Gunakan <code style="color:var(--purple-glow);font-family:'Share Tech Mono'">pkg search [kata]</code> untuk mencari package yang tersedia sebelum install.</p>
+      </div>
+      <div class="tip reveal">
+        <div class="tip-num">05</div>
+        <h4>Jangan Root</h4>
+        <p>Termux tidak butuh root! Jangan root perangkatmu hanya untuk pakai Termux — tidak perlu dan berisiko.</p>
+      </div>
+      <div class="tip reveal">
+        <div class="tip-num">06</div>
+        <h4>Backup Data</h4>
+        <p>Selalu backup project kamu dengan Git ke GitHub supaya tidak hilang saat reset atau ganti HP.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">TERMUX.ID</div>
+    <div class="footer-by">dibuat dengan ❤️ oleh <span>ABDILLAH</span></div>
+    <div class="footer-bulan">✦ BULAN ✦</div>
+  </footer>
+
+  <script>
+    // CUSTOM CURSOR
+    const cursor = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursor.style.left = mouseX - 6 + 'px';
+      cursor.style.top = mouseY - 6 + 'px';
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      cursorRing.style.left = ringX - 17 + 'px';
+      cursorRing.style.top = ringY - 17 + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // STARS
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 150; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--d', (Math.random() * 3 + 1) + 's');
+      star.style.animationDelay = Math.random() * 3 + 's';
+      star.style.opacity = Math.random() * 0.7;
+      starsContainer.appendChild(star);
+    }
+
+    // SCROLL REVEAL
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
